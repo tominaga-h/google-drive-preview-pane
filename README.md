@@ -19,14 +19,18 @@ A Chrome extension that shows a preview of the selected file in a panel on the r
 
 ## Installation
 
-The extension is not published on the Chrome Web Store, so load it from source.
+The extension is not published on the Chrome Web Store. Install it from the zip on the Releases page.
 
-1. Clone this repository, or download the ZIP and extract it.
-2. Open `chrome://extensions` in Chrome and turn on **Developer mode** in the top right.
-3. Click **Load unpacked** and select this folder (the one containing `manifest.json`).
-4. Open Google Drive (reload it if it was already open) and select a file.
+1. Download `google-drive-preview-pane-<version>.zip` from the [latest release](https://github.com/tominaga-h/google-drive-preview-pane/releases/latest).
+2. Extract the zip and move the `google-drive-preview-pane` folder somewhere you will keep it. Chrome loads the extension from this folder, so do not delete it.
+3. Open `chrome://extensions` in Chrome and turn on **Developer mode** in the top right.
+4. Click **Load unpacked** and select the `google-drive-preview-pane` folder.
+5. Open Google Drive (reload it if it was already open) and select a file.
 
-After updating the files, click the reload button (↻) for this extension on `chrome://extensions`, then reload the Drive tab.
+### Updating
+
+1. Download the zip for the new version and replace the contents of the `google-drive-preview-pane` folder with the extracted files.
+2. On `chrome://extensions`, click the reload button (↻) for this extension, then reload the Drive tab.
 
 ## About HTML previews
 
