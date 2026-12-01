@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Google Drive Preview Pane",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Google ドライブで選択したファイルを右側のペインにプレビュー表示します。",
   "icons": {
     "16": "icons/icon16.png",
@@ -9,8 +9,12 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["storage"],
-  "host_permissions": ["https://drive.usercontent.google.com/*"],
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://drive.usercontent.google.com/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
@@ -23,22 +27,34 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://drive.google.com/*"],
-      "js": ["content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://drive.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_idle"
     }
   ],
   "sandbox": {
-    "pages": ["viewer.html"]
+    "pages": [
+      "viewer.html"
+    ]
   },
   "content_security_policy": {
     "sandbox": "sandbox allow-scripts allow-forms allow-popups allow-modals; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; child-src 'self' https:;"
   },
   "web_accessible_resources": [
     {
-      "resources": ["viewer.html"],
-      "matches": ["https://drive.google.com/*"]
+      "resources": [
+        "viewer.html"
+      ],
+      "matches": [
+        "https://drive.google.com/*"
+      ]
     }
   ]
 }
