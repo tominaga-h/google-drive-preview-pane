@@ -1,0 +1,3 @@
+.DS_Store
+# Playwright MCP の作業ファイル（Drive のスクリーンショット等を含む）
+.playwright-mcp/
