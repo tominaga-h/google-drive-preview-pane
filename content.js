@@ -38,7 +38,10 @@
     el("div", { id: "gdp-header" }, [titleEl, openEl, closeEl]),
     el("div", { id: "gdp-body" }, [frame, loadingEl]),
   ]);
-  document.documentElement.appendChild(panel);
+  // ファイル閲覧ページ（/file/d/{id}/view）で閉じたあとにプレビューを開き直すボタン
+  const reopenEl = el("button", { id: "gdp-reopen", type: "button", text: "HTML プレビュー" });
+  reopenEl.hidden = true;
+  document.documentElement.append(panel, reopenEl);
 
   // ---------- 読み込み中表示 ----------
   // Drive のプレビューは iframe の load で、HTML は描画内容を viewer に渡した時点で消す
@@ -141,6 +144,12 @@
   closeEl.addEventListener("click", () => {
     dismissedId = currentId;
     hide();
+    scheduleUpdate();
+  });
+
+  reopenEl.addEventListener("click", () => {
+    dismissedId = null;
+    scheduleUpdate();
   });
 
   // ---------- リサイズ ----------
@@ -177,9 +186,37 @@
     );
   }
 
+  const HTML_NAME_RE = /\.x?html?$/i;
+
   function isHtmlFile(row, name) {
     const label = row.querySelector("[aria-label]")?.getAttribute("aria-label") || "";
-    return /\.x?html?$/i.test(name) || /\sHTML(\s|$)/.test(label.trim());
+    return HTML_NAME_RE.test(name) || /\sHTML(\s|$)/.test(label.trim());
+  }
+
+  // ---------- ファイル閲覧ページ ----------
+  // /file/d/{id}/view では Drive が HTML をソースとして表示するので、プレビューを全画面で重ねる
+  // 例: /file/d/{id}/view, /file/u/1/d/{id}/view
+  const VIEW_PATH_RE = /^\/file\/(?:u\/\d+\/)?d\/([A-Za-z0-9_-]+)/;
+
+  function viewPageFile() {
+    const m = location.pathname.match(VIEW_PATH_RE);
+    if (!m) return null;
+    // タイトルは "foo.html - Google ドライブ" の形式
+    const name = document.title.replace(/\s+-\s+Google\s*(ドライブ|Drive)\s*$/i, "").trim();
+    return { id: m[1], name: name || "(無題)" };
+  }
+
+  function updateViewPage(file) {
+    const isHtml = enabled && HTML_NAME_RE.test(file.name);
+    if (isHtml && file.id !== dismissedId) {
+      reopenEl.hidden = true;
+      closeEl.title = "閉じて Drive の表示に戻る";
+      document.documentElement.classList.add("gdp-fullview");
+      show(file.id, file.name, true);
+    } else {
+      reopenEl.hidden = !isHtml;
+      hide();
+    }
   }
 
   function fileName(row) {
@@ -198,6 +235,8 @@
   }
 
   function update() {
+    const viewFile = viewPageFile();
+    if (viewFile) return updateViewPage(viewFile);
     if (!enabled) return hide();
     const row = pickTarget();
     if (!row || isFolder(row)) {
@@ -233,6 +272,15 @@
     attributes: true,
     attributeFilter: ["aria-selected"],
   });
+
+  // 閲覧ページではタイトル（ファイル名）が後から確定することがあるので見張る
+  if (VIEW_PATH_RE.test(location.pathname)) {
+    new MutationObserver(scheduleUpdate).observe(document.head, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+  }
 
   // ✕で閉じたファイルでも、もう一度クリックしたら再表示する
   document.addEventListener(

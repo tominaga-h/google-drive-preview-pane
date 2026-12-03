@@ -26,12 +26,29 @@ function detectCharset(bytes) {
   return m ? m[1].toLowerCase() : "utf-8";
 }
 
+// 複数アカウントでログインしていると、ファイルの持ち主でないアカウントでは 403 などになる。
+// ファイル閲覧ページの URL にはアカウント番号が付かないことが多いので、ほかのアカウントでも順に試す
+const MAX_ACCOUNTS = 10;
+const ACCESS_DENIED = new Set([401, 403, 404]);
+
+async function fetchAsAnyAccount(id, authuser) {
+  const first = /^\d+$/.test(String(authuser)) ? Number(authuser) : 0;
+  const order = [first, ...Array.from({ length: MAX_ACCOUNTS }, (_, i) => i).filter((i) => i !== first)];
+  let lastStatus;
+  for (const au of order) {
+    const url = `https://drive.usercontent.google.com/download?id=${id}&export=download&authuser=${au}`;
+    const res = await fetch(url, { credentials: "include" });
+    if (res.ok) return res;
+    lastStatus = res.status;
+    // アカウントが原因でないエラーなら、ほかのアカウントで試しても無駄なので止める
+    if (!ACCESS_DENIED.has(res.status)) break;
+  }
+  throw new Error(`取得に失敗しました (HTTP ${lastStatus})`);
+}
+
 async function fetchHtml(id, authuser) {
   if (!FILE_ID_RE.test(id)) throw new Error("不正なファイルIDです");
-  const au = /^\d+$/.test(String(authuser)) ? authuser : "0";
-  const url = `https://drive.usercontent.google.com/download?id=${id}&export=download&authuser=${au}`;
-  const res = await fetch(url, { credentials: "include" });
-  if (!res.ok) throw new Error(`取得に失敗しました (HTTP ${res.status})`);
+  const res = await fetchAsAnyAccount(id, authuser);
   const buf = new Uint8Array(await res.arrayBuffer());
   if (buf.byteLength > MAX_HTML_BYTES) throw new Error("ファイルが大きすぎるためプレビューできません");
   let decoder;

@@ -124,3 +124,38 @@ html.gdp-open #gdp-panel {
     transform: rotate(360deg);
   }
 }
+
+/* ---------- ファイル閲覧ページ（/file/d/{id}/view）: 全画面で表示する ---------- */
+html.gdp-fullview.gdp-open body {
+  width: auto !important;
+}
+html.gdp-fullview #gdp-panel {
+  width: 100vw;
+  border-left: 0;
+  box-shadow: none;
+}
+html.gdp-fullview #gdp-resizer,
+html.gdp-fullview #gdp-open {
+  display: none;
+}
+
+#gdp-reopen {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2147483000;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 20px;
+  background: #1a73e8;
+  color: #fff;
+  font: 500 14px "Google Sans", Roboto, Arial, sans-serif;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.3), 0 4px 8px rgba(60, 64, 67, 0.15);
+  cursor: pointer;
+}
+#gdp-reopen:hover {
+  background: #1765cc;
+}
+#gdp-reopen[hidden] {
+  display: none;
+}
